@@ -1,5 +1,36 @@
 <app-navbar></app-navbar>
 
+<!-- Fenêtre d’alerte sécurité (plein écran, fond rouge) -->
+@if (securityAlertModalOpen && securityAlertBanner) {
+  <div
+    class="oral-security-modal-overlay"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="oral-security-alert-title"
+    (click)="dismissSecurityAlertModal()"
+  >
+    <div class="oral-security-modal-panel" (click)="$event.stopPropagation()">
+      <div class="oral-security-modal-icon mb-3" aria-hidden="true">⚠</div>
+      <h2 id="oral-security-alert-title" class="oral-security-modal-heading">
+        {{ selectedLang === 'fr' ? 'Alerte sécurité' : 'Security alert' }}
+      </h2>
+      <p class="oral-security-modal-text mb-4">{{ securityAlertBanner }}</p>
+      @if (isPendingSessionTermination) {
+        <p class="oral-security-modal-warning-final small mb-4">
+          {{ selectedLang === 'fr' ? 'La session va être terminée après validation.' : 'The session will end after you confirm.' }}
+        </p>
+      }
+      <button
+        type="button"
+        class="btn oral-security-modal-btn w-100 py-3 fw-bold"
+        (click)="dismissSecurityAlertModal()"
+      >
+        {{ selectedLang === 'fr' ? 'J’ai compris' : 'OK' }}
+      </button>
+    </div>
+  </div>
+}
+
 <!-- Choix langue / niveau -->
 @if (phase === 'setup') {
   <section class="py-5 bg-light min-vh-100">
@@ -93,7 +124,12 @@
               <div>Détection faciale : mode secours (luminosité). Chrome recommandé.</div>
             }
           </div>
-          <div class="mt-2 small">
+          <div
+            class="mt-2 small"
+            [class.text-danger]="strikes > 0"
+            [class.fw-semibold]="strikes > 0"
+            [class.text-white-50]="strikes === 0"
+          >
             Alertes sécurité : <strong>{{ strikes }}</strong> / {{ maxStrikes }}
           </div>
         </div>

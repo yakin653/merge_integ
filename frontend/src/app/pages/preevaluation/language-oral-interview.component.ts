@@ -123,6 +123,17 @@ export class LanguageOralInterviewComponent implements OnDestroy {
   readonly maxStrikes = 2;
   strikes = 0;
   proctorLog: ProctorAlert[] = [];
+  /** Texte affiché dans la fenêtre d’alerte sécurité (rouge) */
+  securityAlertBanner = '';
+  /** Modale plein écran visible après chaque alerte */
+  securityAlertModalOpen = false;
+  /** Si défini, fermer la modale déclenche l’arrêt de session avec ce message */
+  private pendingTerminateMsg: string | null = null;
+
+  /** Indique que la prochaine fermeture de la modale terminera la session (max strikes). */
+  get isPendingSessionTermination(): boolean {
+    return this.pendingTerminateMsg != null;
+  }
 
   summaryNote = '';
   /** Sur téléphone, le plein écran échoue souvent — on peut poursuivre sans */
@@ -318,6 +329,9 @@ export class LanguageOralInterviewComponent implements OnDestroy {
   private afterFullscreen(): void {
     this.savedAnswers = [];
     this.resultEstimate = null;
+    this.securityAlertBanner = '';
+    this.securityAlertModalOpen = false;
+    this.pendingTerminateMsg = null;
     this.lastFaceCenter = null;
     this.faceJitterCount = 0;
     this.prompts = getOralInterviewScript(this.selectedLang, this.selectedLevel);
@@ -451,11 +465,32 @@ export class LanguageOralInterviewComponent implements OnDestroy {
     if (reason !== 'FACE' && reason !== 'VISUEL' && now - this.lastProctorAt < 2400) {
       return;
     }
-    this.lastProctorAt = now;
-    this.strikes++;
-    this.proctorLog.push({ at: now, reason, detail });
-    if (this.strikes >= this.maxStrikes) {
-      this.finishInterviewTerminated('Trop d’alertes sécurité : session arrêtée.');
+    this.ngZone.run(() => {
+      this.lastProctorAt = now;
+      this.strikes++;
+      this.proctorLog.push({ at: now, reason, detail });
+      this.securityAlertBanner =
+        this.selectedLang === 'fr'
+          ? `(${this.strikes}/${this.maxStrikes}) ${detail}`
+          : `(${this.strikes}/${this.maxStrikes}) ${detail}`;
+      this.securityAlertModalOpen = true;
+      if (this.strikes >= this.maxStrikes) {
+        this.pendingTerminateMsg =
+          this.selectedLang === 'fr'
+            ? 'Trop d’alertes sécurité : session arrêtée.'
+            : 'Too many security alerts: session ended.';
+      } else {
+        this.pendingTerminateMsg = null;
+      }
+    });
+  }
+
+  dismissSecurityAlertModal(): void {
+    this.securityAlertModalOpen = false;
+    const pending = this.pendingTerminateMsg;
+    this.pendingTerminateMsg = null;
+    if (pending) {
+      this.finishInterviewTerminated(pending);
     }
   }
 
