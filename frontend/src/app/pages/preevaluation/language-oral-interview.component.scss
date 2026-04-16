@@ -1,0 +1,55 @@
+.oral-exam-shell {
+  padding-bottom: 2rem;
+}
+
+.oral-video-wrap {
+  background: #111;
+  aspect-ratio: 4 / 3;
+  max-height: 420px;
+}
+
+.oral-video {
+  display: block;
+  object-fit: cover;
+  min-height: 200px;
+}
+
+.oral-hidden-canvas {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  left: 0;
+  top: 0;
+}
+
+.oral-video-badges {
+  position: absolute;
+  left: 0.75rem;
+  bottom: 0.75rem;
+}
+
+.oral-meter {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.oral-meter-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #20c997, #0dcaf0);
+  transition: width 0.08s linear;
+}
+
+.oral-quote {
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.oral-timer {
+  font-variant-numeric: tabular-nums;
+}
+
+.oral-result-card {
+  background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%) !important;
+}
